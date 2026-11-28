@@ -39,3 +39,7 @@ A just-for-fun live assembly for the group chat. People table motions, vote with
 ## Local preview
 
 Serve the folder with any static server, for example `python3 -m http.server`, then open http://localhost:8000.
+
+## Credits
+
+Developed by Moses Osabutey.

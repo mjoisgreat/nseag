@@ -1,7 +1,7 @@
 // NSE AG service worker: makes the app installable and quick to open.
 // Own files: network first (so updates show up), cache as offline fallback.
 // Library from the CDN: cache first. Database and live traffic: never cached.
-const CACHE = "nseag-v2";
+const CACHE = "nseag-v3";
 const SHELL = ["./", "./index.html", "./app.js", "./config.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon.png"];
 
