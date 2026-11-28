@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="NSE AG: a just-for-fun live assembly where the chat tables motions and votes.">
+<meta name="theme-color" content="#5b3df5">
+<title>NSE AG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+:root{padding-top:env(safe-area-inset-top,0px)}
+/* Layout: a plenary hall — agenda column of motions, each with three voting cards (green / red / white), sticky "floor" bar for reactions. */
+:root{
+  --bg:#f3f1fa; --surface:#ffffff; --fg:#1c1830; --muted:#615b78; --line:#dcd7ea;
+  --accent:#5b3df5; --accent-ink:#ffffff;
+  --for:#178a4c; --against:#cf3b3b; --abstain:#8a8399;
+  --for-soft:#dff3e8; --against-soft:#fbe3e3; --abstain-soft:#ecebf0;
+  --warn:#9a6700;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13111c; --surface:#1d1a2a; --fg:#ece9f7; --muted:#a39dbb; --line:#2f2b42;
+  --accent:#8f7bff; --accent-ink:#14102a;
+  --for:#3ccf7f; --against:#ff6b6b; --abstain:#a7a1b8;
+  --for-soft:#163526; --against-soft:#3a1d22; --abstain-soft:#262333;
+  --warn:#e0b450; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13111c; --surface:#1d1a2a; --fg:#ece9f7; --muted:#a39dbb; --line:#2f2b42;
+  --accent:#8f7bff; --accent-ink:#14102a;
+  --for:#3ccf7f; --against:#ff6b6b; --abstain:#a7a1b8;
+  --for-soft:#163526; --against-soft:#3a1d22; --abstain-soft:#262333;
+  --warn:#e0b450; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 120px;display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-size:.8rem;letter-spacing:.04em}
+.muted{color:var(--muted)}
+
+/* Hero */
+.hero{display:grid;gap:14px}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font-size:clamp(3rem,11vw,6.2rem);font-weight:800;letter-spacing:-.03em}
+.hero h1 .flip{display:inline-block;transform:scaleX(-1);color:var(--accent)}
+.hero p{margin:0;max-width:60ch;color:var(--muted);font-size:1.05rem}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{display:flex;gap:8px;align-items:baseline;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px}
+.stat b{font-family:var(--f-display);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--for);display:inline-block;align-self:center}
+
+.banner{border:1px dashed var(--line);border-radius:var(--r);padding:12px 16px;color:var(--muted);background:var(--surface)}
+.banner.warn{border-color:var(--warn);color:var(--warn)}
+
+/* Form */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.panel h2{font-size:1.4rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.row{grid-template-columns:1fr}}
+label{display:grid;gap:6px;font-weight:700;font-size:.92rem;min-width:0}
+label small{font-weight:400;color:var(--muted)}
+input[type=text],textarea,select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}
+textarea{min-height:90px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.9rem}
+.check input{margin-top:4px;flex:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:10px;padding:10px 18px;font-weight:700;background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.danger{background:var(--against);color:#fff}
+.msg{font-size:.9rem}
+.msg.err{color:var(--against)}
+.msg.ok{color:var(--for)}
+
+/* Agenda */
+.agenda-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+.agenda-head h2{font-size:1.8rem}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:6px 14px;font-size:.88rem}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.list{display:grid;gap:14px}
+.motion{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px;min-width:0}
+.motion-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.tag{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted)}
+.status{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:3px 8px;margin-left:auto}
+.status.pass{background:var(--for-soft);color:var(--for)}
+.status.fail{background:var(--against-soft);color:var(--against)}
+.status.wait{background:var(--abstain-soft);color:var(--muted)}
+.motion h3{font-size:1.3rem;overflow-wrap:anywhere}
+.motion p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.by{font-size:.85rem;color:var(--muted)}
+.bar{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--abstain-soft)}
+.bar i{display:block;height:100%;transition:width .35s ease}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{border:2px solid transparent;border-radius:10px;padding:10px 8px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s ease}
+.card .n{font-family:var(--f-display);font-size:1.35rem;font-variant-numeric:tabular-nums;line-height:1}
+.card.for{background:var(--for-soft);color:var(--for)}
+.card.against{background:var(--against-soft);color:var(--against)}
+.card.abstain{background:var(--abstain-soft);color:var(--muted)}
+.card[aria-pressed=true]{border-color:currentColor;transform:translateY(-3px) rotate(-1.5deg)}
+.card:disabled{cursor:not-allowed;opacity:.7}
+.mini{display:flex;gap:8px;flex-wrap:wrap}
+.linkish{border:0;background:none;padding:0;color:var(--muted);text-decoration:underline;font-size:.85rem}
+.empty{border:2px dashed var(--line);border-radius:var(--r);padding:32px 20px;text-align:center;color:var(--muted);display:grid;gap:6px}
+.empty b{font-family:var(--f-display);font-size:1.3rem;color:var(--fg)}
+
+/* Privacy */
+details.privacy{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px}
+details.privacy summary{cursor:pointer;font-weight:700;font-family:var(--f-display);font-size:1.1rem}
+details.privacy ul{padding-left:20px;margin:10px 0;display:grid;gap:6px}
+details.privacy p{margin:8px 0}
+
+/* Floor bar */
+.floor{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.floor-in{max-width:860px;margin:0 auto;display:flex;gap:8px;align-items:center;overflow-x:auto}
+.floor-in .lbl{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);flex:none}
+.react{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:.88rem;font-weight:700}
+.react:disabled{opacity:.45}
+#mute{margin-left:auto}
+.float-layer{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.bubble{position:absolute;bottom:70px;font-family:var(--f-display);font-weight:800;font-size:1.2rem;background:var(--fg);color:var(--bg);padding:6px 14px;border-radius:999px;white-space:nowrap;animation:rise 2.6s ease-out forwards}
+@keyframes rise{0%{transform:translateY(0) scale(.8);opacity:0}10%{opacity:1;transform:translateY(-20px) scale(1)}100%{transform:translateY(-55vh) scale(1);opacity:0}}
+.gavel{display:inline-block}
+.gavel.hit{animation:bang .35s ease}
+@keyframes bang{0%{transform:rotate(0)}40%{transform:rotate(-35deg)}100%{transform:rotate(0)}}
+/* Easy-use additions */
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 6px;font-size:.9rem}
+.steps li b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.8rem;flex:none}
+.cta{width:100%;border:0;border-radius:var(--r);padding:16px;font-weight:800;font-size:1.1rem;font-family:var(--f-display);background:var(--accent);color:var(--accent-ink);min-height:56px}
+.cta:disabled{opacity:.5;cursor:not-allowed}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.count{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);justify-self:end}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:7;background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:.95rem;max-width:calc(100% - 32px);text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.card{min-height:60px;justify-content:center}
+.btn{min-height:46px}
+.react{min-height:40px}
+@media (max-width:560px){
+  .wrap{padding-block:16px 110px;gap:20px}
+  .hero{gap:10px}
+  .hero h1{font-size:clamp(2.6rem,16vw,4rem)}
+  .hero p{font-size:.98rem}
+  .stat{padding:4px 10px;font-size:.88rem}
+  .panel{padding:16px}
+  .motion{padding:14px;gap:10px}
+  .motion h3{font-size:1.15rem}
+  .status{margin-left:0}
+  .agenda-head h2{font-size:1.4rem}
+  .floor-in .lbl{display:none}
+  .react{padding:6px 10px;font-size:.82rem}
+  .steps li{font-size:.85rem}
+}
+@media (prefers-reduced-motion:reduce){.bubble{animation:none;opacity:0}.gavel.hit,.card{animation:none;transition:none}.bar i{transition:none}}
+
+/* Standalone additions */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 40px rgba(0,0,0,.18);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet-in{max-width:620px;margin:0 auto;display:grid;gap:12px}
+.sheet h2{font-size:1.3rem}
+.sheet p{margin:0;color:var(--muted)}
+.scrim{position:fixed;inset:0;z-index:7;background:rgba(10,8,20,.45)}
+</style>
+</head>
+<body>
+<div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+
+<main class="wrap">
+  <header class="hero">
+    <span class="eyebrow">Extraordinary · Unofficial · Very Serious</span>
+    <h1>NSE <span class="flip">A</span>G</h1>
+    <p>The assembly where the spam chat holds the floor. Table a motion, raise your voting card, and shout "point of order" whenever you like. Nothing here is binding, least of all the coffee break.</p>
+    <div class="stats" aria-live="polite">
+      <span class="stat"><span class="dot"></span><b id="statOnline">–</b><span class="muted">in the hall</span></span>
+      <span class="stat"><b id="statMotions">0</b><span class="muted">motions</span></span>
+      <span class="stat"><b id="statVotes">0</b><span class="muted">cards raised</span></span>
+    </div>
+    <ol class="steps" aria-label="How it works">
+      <li><b>1</b>Table a motion</li>
+      <li><b>2</b>Tap a card to vote</li>
+      <li><b>3</b>React from the floor</li>
+    </ol>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <button type="button" class="cta" id="openForm" aria-expanded="false" aria-controls="formPanel">＋ Table a motion</button>
+
+  <section class="panel" id="formPanel" aria-labelledby="formTitle" hidden>
+    <div class="panel-head">
+      <h2 id="formTitle">Table a motion</h2>
+      <button type="button" class="btn ghost" id="closeForm">Close</button>
+    </div>
+    <form id="form" novalidate>
+      <div style="display:grid;gap:14px">
+        <div class="row">
+          <label for="nick">Delegate nickname <small>Optional. Don't use your real name.</small>
+            <input type="text" id="nick" maxlength="24" placeholder="Anonymous delegate" autocomplete="off">
+          </label>
+          <label for="kind">Type
+            <select id="kind">
+              <option>Motion</option>
+              <option>Amendment</option>
+              <option>Point of Order</option>
+              <option>Very Serious Proposal</option>
+            </select>
+          </label>
+        </div>
+        <label for="ptitle">Title <small>3–80 characters</small>
+          <input type="text" id="ptitle" maxlength="80" placeholder="Coffee breaks last 45 minutes" autocomplete="off" enterkeyhint="next">
+          <span class="count" id="titleCount">0/80</span>
+        </label>
+        <label for="ptext">Details <small>Optional, up to 400 characters. Keep personal data out of it.</small>
+          <textarea id="ptext" maxlength="400" placeholder="Rationale: delegates cannot think without espresso."></textarea>
+          <span class="count" id="textCount">0/400</span>
+        </label>
+        <div class="actions">
+          <button class="btn" id="submitBtn" type="submit">Table motion <span class="gavel" aria-hidden="true">⚖</span></button>
+          <span class="msg" id="formMsg" role="status"></span>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="agendaTitle" style="display:grid;gap:14px">
+    <div class="agenda-head">
+      <h2 id="agendaTitle">On the floor</h2>
+      <div class="seg" role="group" aria-label="Sort motions">
+        <button type="button" id="sortNew" aria-pressed="true">Newest</button>
+        <button type="button" id="sortTop" aria-pressed="false">Most support</button>
+      </div>
+    </div>
+    <div class="list" id="list">
+      <div class="empty"><b>Opening the hall…</b><span>Loading motions.</span></div>
+    </div>
+  </section>
+
+  <details class="privacy" id="privacy">
+    <summary>Privacy notice (GDPR)</summary>
+    <p>NSE AG is a just-for-fun voting page. It is designed to collect as little as possible.</p>
+    <ul>
+      <li><b>What is stored:</b> a random anonymous ID (created only when you agree), the nickname you choose (optional), the motions you table, the cards you raise, and the time you agreed. No name, email, phone number or IP address is stored by this page.</li>
+      <li><b>Who sees it:</b> everyone sees motions, nicknames and vote totals. How each person voted is private: only totals are public.</li>
+      <li><b>Reactions</b> ("Point of order!" and friends) and the "in the hall" counter are live only and never stored.</li>
+      <li><b>Why:</b> to run the game, based on your consent (GDPR Art. 6(1)(a)). You can withdraw it anytime.</li>
+      <li><b>Where:</b> the data is hosted with Supabase in the EU.</li>
+      <li><b>How long:</b> until you delete it, or until the organiser wipes the assembly after the event.</li>
+      <li><b>Your rights:</b> "Delete all my data" below removes your ID, motions, votes and consent at once. For anything else, contact the organiser in the chat.</li>
+    </ul>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="wipeBtn">Delete all my data</button>
+      <button type="button" class="btn danger" id="wipeConfirm" hidden>Yes, delete everything of mine</button>
+      <button type="button" class="btn ghost" id="wipeCancel" hidden>Cancel</button>
+      <span class="msg" id="wipeMsg" role="status"></span>
+    </div>
+  </details>
+</main>
+
+<nav class="floor" aria-label="Reactions">
+  <div class="floor-in">
+    <span class="lbl">From the floor</span>
+    <button type="button" class="react" data-k="poo">Point of order!</button>
+    <button type="button" class="react" data-k="clap">Applause</button>
+    <button type="button" class="react" data-k="quorum">Quorum?</button>
+    <button type="button" class="react" data-k="coffee">Coffee break</button>
+    <button type="button" class="react" data-k="second">I second!</button>
+    <button type="button" class="react" id="mute" aria-pressed="false">Sound on</button>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="consentSheet" role="dialog" aria-modal="true" aria-labelledby="consentTitle" hidden>
+  <div class="sheet-in">
+    <h2 id="consentTitle">Join the assembly</h2>
+    <p>To vote or table motions, we create a random anonymous ID for you. We store your motions, your votes (only totals are shown) and your optional nickname. You can delete all of it anytime. <a href="#privacy" id="consentPrivacy">Privacy notice</a></p>
+    <div class="actions">
+      <button type="button" class="btn" id="consentYes">I agree, let me in</button>
+      <button type="button" class="btn ghost" id="consentNo">Not now</button>
+      <span class="msg" id="consentMsg" role="status"></span>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
