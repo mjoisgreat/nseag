@@ -29,6 +29,15 @@ create table if not exists public.votes (
   primary key (voter, proposal_id)
 );
 
+-- ---------- API access (explicit, so it works even if automatic grants are off) ----------
+grant usage on schema public to anon, authenticated;
+grant select on public.proposals to anon, authenticated;
+grant insert, delete on public.proposals to authenticated;
+grant select, insert, update, delete on public.votes to authenticated;
+grant select, insert, update, delete on public.consents to authenticated;
+revoke update on public.proposals from anon, authenticated;
+revoke all on public.votes, public.consents from anon;
+
 -- ---------- row level security ----------
 alter table public.consents  enable row level security;
 alter table public.proposals enable row level security;
