@@ -8,7 +8,10 @@ A just-for-fun live assembly for the group chat. People table motions, vote with
 - Vote For / Against / Abstain. Tap the same card again to take your vote back.
 - Live results with a quorum of 3 and statuses: Passing, Rejected, Tied, Adopted by acclamation
 - Live reactions and an "in the hall" counter
-- Mobile first, light and dark mode, no build step
+- Feels like a mobile app: bottom tabs (Floor, Propose, You), smooth transitions
+- Installable as a web app (Add to Home Screen) with its own icon, works offline for the shell
+- Every motion has its own share link (`?m=<id>`) plus WhatsApp, Telegram, copy link and a QR code
+- Light and dark mode, no build step
 
 ## Privacy (GDPR)
 
